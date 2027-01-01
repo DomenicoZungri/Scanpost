@@ -528,3 +528,6 @@ textarea::placeholder {
 #verify {
   order: -1;
 }
+.brand {display:inline-flex;align-items:center;font-size:27px;font-weight:810;letter-spacing:-1.3px}
+.brand img {margin-right:9px}
+.brand span {color:#215cf5}
