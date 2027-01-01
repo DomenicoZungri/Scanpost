@@ -24,6 +24,15 @@
     <div class="grid">
       <section>
         <h2><b>1</b>Acquisisci codici</h2>
+        <label class="quantity"
+          >Raccomandate nella foto<input
+            type="number"
+            min="1"
+            step="1"
+            id="expected"
+            placeholder="Auto"
+            inputmode="numeric"
+        /></label>
         <div id="screen">
           <video playsinline muted autoplay hidden></video>
           <div id="badge">Fotocamera spenta</div>
@@ -87,7 +96,7 @@
           <textarea
             id="number"
             placeholder="Inserisci o incolla i codici"
-            rows="3"
+            rows="6"
             autocapitalize="characters"
             autocomplete="off"
             spellcheck="false"
@@ -99,6 +108,7 @@
         <div class="meta">
           <span id="count">0 codici</span><span>CODE 128</span>
         </div>
+        <div role="status" id="missing"></div>
         <div id="output">
           <div id="empty">
             <i data-lucide="barcode"></i>Il codice apparirà qui

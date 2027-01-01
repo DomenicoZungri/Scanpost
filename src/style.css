@@ -479,3 +479,52 @@ textarea::placeholder {
     max-height: 93vw;
   }
 }
+.quantity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+#expected {
+  width: 85px;
+  border: 1px solid #cfd9e8;
+  border-radius: 10px;
+  padding: 8px;
+  font-size: 16px;
+}
+#missing:not(:empty) {
+  margin-bottom: 12px;
+  color: #834600;
+  background: #fff3dc;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+#list {
+  max-height: none;
+  overflow: visible;
+}
+#list button {
+  flex-direction: column;
+  gap: 2px;
+  color: #215cf5;
+  background: white;
+}
+#list button span {
+  font-size: 12px;
+  align-self: start;
+  margin: 5px 14px;
+}
+#list svg {
+  max-height: 140px;
+}
+#result:has(#list:not([hidden])) #expand {
+  order: -1;
+}
+#result:has(#list:not([hidden])) h2 {
+  order: -2;
+  margin-bottom: 0;
+}
+#verify {
+  order: -1;
+}

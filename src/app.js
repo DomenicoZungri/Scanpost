@@ -14,7 +14,8 @@ function extract(text) {
     const candidates = line.match(/[A-Z0-9]+(?:-[A-Z0-9]+)*/g) || [];
     const plausible = (x) => (x.match(/\d/g) || []).length >= 6;
     const good = candidates.filter(plausible);
-    if (
+    if (good.length > 1) codes.push(...good);
+    else if (
       candidates.length &&
       candidates.every((x) => /\d/.test(x)) &&
       plausible(line)
@@ -24,6 +25,9 @@ function extract(text) {
   }
   return codes.map((x) => x.replace(/-/g, ""));
 }
+const expected = () =>
+  Math.max(0, Math.floor($("expected").valueAsNumber || 0));
+$("expected").oninput = render;
 function render() {
   const rows = field.value
     .toUpperCase()
@@ -40,6 +44,17 @@ function render() {
       : rows.length +
         (rows.length === 1 ? " codice" : " codici") +
         (new Set(rows).size < rows.length ? " · Duplicati presenti" : "");
+  const delta = expected() - rows.length;
+  $("missing").textContent =
+    expected() && delta && rows.length
+      ? delta > 0
+        ? "Mancano " +
+          delta +
+          " su " +
+          expected() +
+          ". Aggiungi le righe mancanti nel campo sopra."
+        : "Più codici del previsto. Controlla l’elenco."
+      : "";
   $("clear").hidden = !field.value;
   $("empty").hidden = valid;
   list.hidden = $("verify").hidden = $("expand").disabled = !valid;
@@ -49,7 +64,9 @@ function render() {
     const btn = document.createElement("button");
     btn.setAttribute("aria-label", "Ingrandisci codice " + (i + 1));
     const bars = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    btn.append(bars);
+    const number = document.createElement("span");
+    number.textContent = i + 1 + " / " + rows.length;
+    btn.append(number, bars);
     list.append(btn);
     btn.onclick = () => show(i);
     JsBarcode(bars, n, {
@@ -198,17 +215,26 @@ async function scan(file) {
     let { data } = await engine.recognize(canvas);
     if (id !== epoch) return;
     let codes = extract(data.text);
-    if (!codes.length) {
+    const target = expected();
+    const score = (arr) =>
+      target ? -Math.abs(target - arr.length) : arr.length;
+    if (!codes.length || (target ? codes.length !== target : h > w * 0.55)) {
+      $("status").textContent = "Controllo delle righe…";
       await engine.setParameters({ tessedit_pageseg_mode: "6" });
       const retry = await engine.recognize(canvas);
       if (id !== epoch) return;
-      codes = extract(retry.data.text);
+      const alternate = extract(retry.data.text);
+      if (
+        alternate.length &&
+        (!codes.length || score(alternate) > score(codes))
+      )
+        codes = alternate;
     }
     if (!codes.length) throw Error();
     field.value = codes.join("\n");
     render();
     $("status").textContent =
-      "Verifica che tutte le righe siano state lette correttamente.";
+      codes.length + " rilevati. Confronta ogni riga con l’originale.";
     focusResult();
   } catch {
     if (id === epoch)
