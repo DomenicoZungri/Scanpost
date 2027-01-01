@@ -2,26 +2,56 @@ lucide.createIcons();
 const $ = (id) => document.getElementById(id);
 const video = document.querySelector("video"),
   field = $("number"),
-  bars = $("bars"),
+  list = $("list"),
   full = $("full");
 let stream,
   worker,
   epoch = 0;
+let current = 0;
+function extract(text) {
+  const codes = [];
+  for (const line of text.toUpperCase().split(/\r?\n/)) {
+    const candidates = line.match(/[A-Z0-9]+(?:-[A-Z0-9]+)*/g) || [];
+    const plausible = (x) => (x.match(/\d/g) || []).length >= 6;
+    const good = candidates.filter(plausible);
+    if (
+      candidates.length &&
+      candidates.every((x) => /\d/.test(x)) &&
+      plausible(line)
+    ) {
+      codes.push(candidates.join(""));
+    } else codes.push(...good);
+  }
+  return codes.map((x) => x.replace(/-/g, ""));
+}
 function render() {
-  const n = field.value.replace(/[\s-]/g, "");
-  const valid = /^\d+$/.test(n);
-  $("count").textContent = !n
-    ? "0 cifre"
-    : valid
-      ? n.length + (n.length === 1 ? " cifra" : " cifre")
-      : "Usa solo cifre, spazi e trattini";
+  const rows = field.value
+    .toUpperCase()
+    .split(/\r?\n/)
+    .map((x) => x.replace(/[\s-]/g, ""))
+    .filter(Boolean);
+  const invalid = rows.findIndex(
+    (x) => !(/^[A-Z0-9]{1,80}$/.test(x) && /\d/.test(x)),
+  );
+  const valid = invalid < 0 && rows.length > 0;
+  $("count").textContent =
+    invalid >= 0
+      ? "Voce " + (invalid + 1) + " non valida · usa lettere e cifre (max 80)"
+      : rows.length +
+        (rows.length === 1 ? " codice" : " codici") +
+        (new Set(rows).size < rows.length ? " · Duplicati presenti" : "");
   $("clear").hidden = !field.value;
   $("empty").hidden = valid;
-  bars.hidden = !valid;
-  bars.toggleAttribute("hidden", !valid);
-  $("verify").hidden = $("expand").disabled = !valid;
-  bars.replaceChildren();
-  if (valid)
+  list.hidden = $("verify").hidden = $("expand").disabled = !valid;
+  list.replaceChildren();
+  if (!valid) return;
+  rows.forEach((n, i) => {
+    const btn = document.createElement("button");
+    btn.setAttribute("aria-label", "Ingrandisci codice " + (i + 1));
+    const bars = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    btn.append(bars);
+    list.append(btn);
+    btn.onclick = () => show(i);
     JsBarcode(bars, n, {
       format: "CODE128",
       width: 3,
@@ -33,6 +63,7 @@ function render() {
       font: "monospace",
       textMargin: 9,
     });
+  });
 }
 function reset() {
   field.value = "";
@@ -83,12 +114,12 @@ async function start() {
     $("mail").setAttribute("hidden", "");
     $("screen").classList.add("live");
     $("badge").textContent = "Fotocamera attiva";
-    $("camera").querySelector("span").textContent = "Acquisisci numero";
+    $("camera").querySelector("span").textContent = "Acquisisci codici";
   } catch {
     if (epoch === id) {
       cancel();
       $("status").textContent =
-        "Fotocamera non disponibile. Consenti l’accesso in HTTPS, carica una foto o digita le cifre.";
+        "Fotocamera non disponibile. Consenti l’accesso in HTTPS, carica una foto o digita i codici.";
     }
   } finally {
     if (epoch === id) busy(false);
@@ -103,7 +134,7 @@ async function scan(file) {
   reset();
   busy(true);
   let id = epoch;
-  $("status").textContent = "Lettura delle cifre…";
+  $("status").textContent = "Lettura dei codici…";
   try {
     let source = video,
       x = 0,
@@ -130,7 +161,7 @@ async function scan(file) {
       x = (video.videoWidth - w) / 2;
       y = (video.videoHeight - h) / 2;
     }
-    const scale = Math.min(3, 1800 / Math.max(w, h));
+    const scale = Math.min(3, 2600 / Math.max(w, h));
     canvas.width = w * scale;
     canvas.height = h * scale;
     const ctx = canvas.getContext("2d");
@@ -162,22 +193,27 @@ async function scan(file) {
     }
     worker = engine;
     await engine.setParameters({
-      tessedit_char_whitelist: "0123456789- ",
-      tessedit_pageseg_mode: "7",
+      tessedit_pageseg_mode: "11",
     });
-    const { data } = await engine.recognize(canvas);
+    let { data } = await engine.recognize(canvas);
     if (id !== epoch) return;
-    const n = data.text.replace(/\D/g, "");
-    if (!n) throw Error();
-    field.value = n;
+    let codes = extract(data.text);
+    if (!codes.length) {
+      await engine.setParameters({ tessedit_pageseg_mode: "6" });
+      const retry = await engine.recognize(canvas);
+      if (id !== epoch) return;
+      codes = extract(retry.data.text);
+    }
+    if (!codes.length) throw Error();
+    field.value = codes.join("\n");
     render();
     $("status").textContent =
-      data.confidence < 75 ? "Lettura incerta. Verifica ogni cifra." : "";
+      "Verifica che tutte le righe siano state lette correttamente.";
     focusResult();
   } catch {
     if (id === epoch)
       $("status").textContent =
-        "Lettura non riuscita. Riprova con una sola riga ben nitida o inserisci il numero a mano.";
+        "Lettura non riuscita. Riprova con un ritaglio nitido o inserisci i codici a mano.";
   } finally {
     bitmap?.close();
     canvas.width = canvas.height = 0;
@@ -217,12 +253,25 @@ $("clear").onclick = () => {
   reset();
   field.focus();
 };
-$("expand").onclick = () => {
-  const svg = bars.cloneNode(true);
-  svg.removeAttribute("id");
-  full.querySelector("div").replaceChildren(svg);
-  full.showModal();
-  full.requestFullscreen?.().catch(() => {});
+function show(index) {
+  const all = list.querySelectorAll("svg");
+  if (!all[index]) return;
+  current = index;
+  full.querySelector("div").replaceChildren(all[index].cloneNode(true));
+  $("position").textContent = index + 1 + " / " + all.length;
+  $("prev").disabled = index === 0;
+  $("next").disabled = index === all.length - 1;
+  if (!full.open) {
+    full.showModal();
+    full.requestFullscreen?.().catch(() => {});
+  }
+}
+$("expand").onclick = () => show(0);
+$("prev").onclick = () => show(current - 1);
+$("next").onclick = () => show(current + 1);
+full.onkeydown = (e) => {
+  if (e.key === "ArrowRight") show(current + 1);
+  if (e.key === "ArrowLeft") show(current - 1);
 };
 full.onclose = () => {
   full.querySelector("div").replaceChildren();

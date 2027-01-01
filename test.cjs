@@ -4,6 +4,8 @@ const assert = require("node:assert/strict");
 for (const digits of [
   "0",
   "12345678",
+  "5P55D1234567",
+  "001ZB00999",
   "12939393939",
   "001234567890",
   "00001234567890123456",

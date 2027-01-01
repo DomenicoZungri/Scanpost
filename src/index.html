@@ -17,10 +17,13 @@
   </header>
   <main>
     <h1>Scanner per raccomandate</h1>
-    <p>Inquadra il numero stampato per trasformarlo in un codice a barre.</p>
+    <p>
+      Fotografa una o più raccomandate e ottieni un codice a barre per ogni
+      riga.
+    </p>
     <div class="grid">
       <section>
-        <h2><b>1</b>Acquisisci numero</h2>
+        <h2><b>1</b>Acquisisci codici</h2>
         <div id="screen">
           <video playsinline muted autoplay hidden></video>
           <div id="badge">Fotocamera spenta</div>
@@ -63,7 +66,7 @@
             </text>
           </svg>
           <div id="frame"><i></i><i></i><i></i><i></i></div>
-          <span id="hint">Centra solo le cifre nel riquadro</span>
+          <span id="hint">Centra la colonna dei codici</span>
         </div>
         <div role="status" id="status"></div>
         <button class="primary" id="camera">
@@ -78,30 +81,33 @@
         <input type="file" accept="image/*" id="file" hidden />
       </section>
       <section id="result">
-        <h2><b>2</b>Codice a barre</h2>
-        <label for="number">Numero raccomandata</label>
+        <h2><b>2</b>Codici a barre</h2>
+        <label for="number">Codici delle raccomandate · uno per riga</label>
         <div class="input">
-          <input
+          <textarea
             id="number"
-            placeholder="Inserisci le cifre"
-            inputmode="numeric"
+            placeholder="Inserisci o incolla i codici"
+            rows="3"
+            autocapitalize="characters"
             autocomplete="off"
             spellcheck="false"
-          /><button id="clear" hidden aria-label="Cancella numero">
+          ></textarea
+          ><button id="clear" hidden aria-label="Cancella elenco">
             <i data-lucide="x"></i>
           </button>
         </div>
         <div class="meta">
-          <span id="count">0 cifre</span><span>CODE 128</span>
+          <span id="count">0 codici</span><span>CODE 128</span>
         </div>
         <div id="output">
           <div id="empty">
             <i data-lucide="barcode"></i>Il codice apparirà qui
           </div>
-          <svg id="bars" hidden></svg>
+          <div id="list" hidden></div>
         </div>
         <small id="verify" hidden
-          >Controlla le cifre prima di usare il palmare.</small
+          >Verifica ogni riga con l’originale, soprattutto 0/O e 1/I. Tocca un
+          codice per ingrandirlo.</small
         >
         <button id="expand" class="primary" disabled>
           <i data-lucide="maximize"></i>Schermo intero
@@ -120,17 +126,17 @@
     <button class="close" aria-label="Chiudi"><i data-lucide="x"></i></button>
     <h2>Come usare Scanpost</h2>
     <p>
-      Attiva la fotocamera, avvicinati e centra una sola riga di cifre ben
-      illuminata. Premi Acquisisci quando il testo è nitido. Per una foto
-      esistente scegli un ritaglio con il solo numero.
+      Inquadra la colonna dei codici senza riflessi oppure carica una foto. Per
+      gli elenchi cerca di escludere nomi e intestazioni. La lettura automatica
+      cerca sequenze con almeno sei cifre. Per codici più brevi usa la tastiera.
     </p>
     <p>
-      Confronta ogni cifra con l’originale e correggila se necessario. Tocca
-      Schermo intero e aumenta la luminosità. Verifica che il palmare accetti
-      Code 128 da display.
+      Controlla il numero di righe e ogni carattere. Puoi correggere, aggiungere
+      o eliminare righe nel campo di testo. Tocca Schermo intero e aumenta la
+      luminosità. Verifica che il palmare accetti Code 128 da display.
     </p>
     <p>
-      Nuova scansione cancella il numero e riapre la fotocamera. Scanpost non
+      Nuova scansione cancella l’elenco e riapre la fotocamera. Scanpost non
       elimina le foto già presenti in galleria. Usa dati postali solo se
       autorizzato.
     </p>
@@ -138,6 +144,11 @@
   <dialog id="full">
     <button class="close" aria-label="Chiudi"><i data-lucide="x"></i></button>
     <div></div>
+    <nav>
+      <button id="prev" aria-label="Precedente">←</button
+      ><span id="position"></span
+      ><button id="next" aria-label="Successivo">→</button>
+    </nav>
   </dialog>
   <script src="lucide.min.js"></script>
   <script src="JsBarcode.all.min.js"></script>
