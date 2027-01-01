@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="it">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Scanpost · Scanner per raccomandate</title>
+  <link rel="icon" href="icon.svg" /><link
+    rel="manifest"
+    href="manifest.webmanifest"
+  /><link rel="stylesheet" href="style.css" />
+  <header>
+    <div>
+      <img width="39" src="icon.svg" alt="" />Scanpost<button id="help">
+        <i data-lucide="circle-help"></i>Guida
+      </button>
+    </div>
+  </header>
+  <main>
+    <h1>Scanner per raccomandate</h1>
+    <p>Inquadra il numero stampato per trasformarlo in un codice a barre.</p>
+    <div class="grid">
+      <section>
+        <h2><b>1</b>Acquisisci numero</h2>
+        <div id="screen">
+          <video playsinline muted autoplay hidden></video>
+          <div id="badge">Fotocamera spenta</div>
+          <svg id="mail" viewBox="0 0 300 180" aria-hidden="true">
+            <defs>
+              <linearGradient id="env" x2=".2" y2="1">
+                <stop stop-color="#f8fbff" />
+                <stop offset="1" stop-color="#a8bfe9" />
+              </linearGradient>
+            </defs>
+            <g transform="rotate(-9 150 90)">
+              <rect
+                x="58"
+                y="33"
+                width="184"
+                height="116"
+                rx="11"
+                fill="#93b3eb"
+              />
+              <path
+                d="M59 139L144 73Q150 68 156 73L241 139Q241 149 231 149H69Q59 149 59 139"
+                fill="url(#env)"
+              />
+              <path
+                d="M58 44Q58 33 69 33H231Q242 33 242 44L162 103Q150 111 138 103Z"
+                fill="url(#env)"
+              />
+            </g>
+            <rect x="77" y="72" width="166" height="40" rx="8" fill="#265ffd" />
+            <text
+              x="160"
+              y="98"
+              text-anchor="middle"
+              fill="white"
+              font-family="monospace"
+              font-size="18"
+              letter-spacing="2"
+            >
+              012345678901
+            </text>
+          </svg>
+          <div id="frame"><i></i><i></i><i></i><i></i></div>
+          <span id="hint">Centra solo le cifre nel riquadro</span>
+        </div>
+        <div role="status" id="status"></div>
+        <button class="primary" id="camera">
+          <i data-lucide="camera"></i><span>Attiva fotocamera</span>
+        </button>
+        <div class="actions">
+          <button id="upload"><i data-lucide="image-up"></i>Carica foto</button
+          ><button id="manual">
+            <i data-lucide="keyboard"></i>Inserisci a mano
+          </button>
+        </div>
+        <input type="file" accept="image/*" id="file" hidden />
+      </section>
+      <section id="result">
+        <h2><b>2</b>Codice a barre</h2>
+        <label for="number">Numero raccomandata</label>
+        <div class="input">
+          <input
+            id="number"
+            placeholder="Inserisci le cifre"
+            inputmode="numeric"
+            autocomplete="off"
+            spellcheck="false"
+          /><button id="clear" hidden aria-label="Cancella numero">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="meta">
+          <span id="count">0 cifre</span><span>CODE 128</span>
+        </div>
+        <div id="output">
+          <div id="empty">
+            <i data-lucide="barcode"></i>Il codice apparirà qui
+          </div>
+          <svg id="bars" hidden></svg>
+        </div>
+        <small id="verify" hidden
+          >Controlla le cifre prima di usare il palmare.</small
+        >
+        <button id="expand" class="primary" disabled>
+          <i data-lucide="maximize"></i>Schermo intero
+        </button>
+        <button id="again">
+          <i data-lucide="rotate-ccw"></i>Nuova scansione
+        </button>
+      </section>
+    </div>
+    <footer>
+      <i data-lucide="shield-check"></i>Elaborazione sul dispositivo · Nessuna
+      foto salvata dall’app
+    </footer>
+  </main>
+  <dialog id="guide">
+    <button class="close" aria-label="Chiudi"><i data-lucide="x"></i></button>
+    <h2>Come usare Scanpost</h2>
+    <p>
+      Attiva la fotocamera, avvicinati e centra una sola riga di cifre ben
+      illuminata. Premi Acquisisci quando il testo è nitido. Per una foto
+      esistente scegli un ritaglio con il solo numero.
+    </p>
+    <p>
+      Confronta ogni cifra con l’originale e correggila se necessario. Tocca
+      Schermo intero e aumenta la luminosità. Verifica che il palmare accetti
+      Code 128 da display.
+    </p>
+    <p>
+      Nuova scansione cancella il numero e riapre la fotocamera. Scanpost non
+      elimina le foto già presenti in galleria. Usa dati postali solo se
+      autorizzato.
+    </p>
+  </dialog>
+  <dialog id="full">
+    <button class="close" aria-label="Chiudi"><i data-lucide="x"></i></button>
+    <div></div>
+  </dialog>
+  <script src="lucide.min.js"></script>
+  <script src="JsBarcode.all.min.js"></script>
+  <script src="tesseract.min.js"></script>
+  <script src="app.js"></script>
+</html>
